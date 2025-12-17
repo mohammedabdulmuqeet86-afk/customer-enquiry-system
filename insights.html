@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Insights - GlobalTech Solutions</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b1224;
+            --panel: rgba(255, 255, 255, 0.04);
+            --panel-strong: rgba(255, 255, 255, 0.08);
+            --text: #e5ebf5;
+            --muted: #99a4bd;
+            --accent: #21c8f6;
+            --accent-2: #7561f2;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at 15% 20%, rgba(33, 200, 246, 0.28), transparent 28%),
+                        radial-gradient(circle at 85% 10%, rgba(117, 97, 242, 0.24), transparent 26%),
+                        radial-gradient(circle at 50% 80%, rgba(33, 200, 246, 0.18), transparent 32%),
+                        var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(33, 200, 246, 0.2), rgba(117, 97, 242, 0.35));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .navbar {
+            background: rgba(11, 18, 36, 0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s ease-out;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.3px;
+        }
+
+        .page-title {
+            font-size: 1.05rem;
+            color: var(--text);
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(117, 97, 242, 0.25);
+        }
+
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-nav {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 12px 32px rgba(117, 97, 242, 0.3);
+        }
+
+        .btn-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(33, 200, 246, 0.35);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header h1 {
+            font-size: 2.4rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.05rem;
+            color: var(--muted);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--panel);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        }
+
+        .metric-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 42px rgba(33, 200, 246, 0.15);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(33, 200, 246, 0.15), rgba(117, 97, 242, 0.2));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .metric-value {
+            font-size: 2.3rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4rem;
+        }
+
+        .metric-label {
+            font-size: 0.98rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .metric-change {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .metric-change.positive {
+            background: rgba(39, 174, 96, 0.15);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.35);
+        }
+
+        .metric-change.negative {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.35);
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--panel);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h3 {
+            color: var(--text);
+            font-size: 1.25rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .chart-header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bar-label {
+            min-width: 100px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            border-radius: 14px;
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.6rem;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .pie-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pie-visual {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .pie-segment {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .pie-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .legend-label {
+            flex: 1;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .legend-value {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .activity-section {
+            background: var(--panel);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .activity-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .activity-header h3 {
+            color: var(--text);
+            font-size: 1.25rem;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(5px);
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .activity-text {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-left {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="nav-left">
+                <div class="logo">GlobalTech Solutions</div>
+                <div class="page-title">Analytics & Insights</div>
+            </div>
+            <div class="nav-right">
+                <a href="staff.html" class="btn-nav">Back to Dashboard</a>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">S</div>
+                    <span id="userEmail">Loading...</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Performance Insights</h1>
+            <p>Real-time analytics and key performance indicators</p>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon">ENQ</div>
+                <div class="metric-value" id="totalEnquiries">0</div>
+                <div class="metric-label">Total Enquiries</div>
+                <div class="metric-change positive" id="totalChange">+0% from last month</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">RES</div>
+                <div class="metric-value" id="resolutionRate">0%</div>
+                <div class="metric-label">Resolution Rate</div>
+                <div class="metric-change positive" id="resolutionChange">Target: 90%</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">AVG</div>
+                <div class="metric-value" id="avgResponseTime">0h</div>
+                <div class="metric-label">Avg Response Time</div>
+                <div class="metric-change positive" id="responseChange">Last 24 hours</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">24H</div>
+                <div class="metric-value" id="last24Hours">0</div>
+                <div class="metric-label">Last 24 Hours</div>
+                <div class="metric-change positive" id="dailyChange">New enquiries</div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Enquiries by Status</h3>
+                    <p>Current distribution of enquiry statuses</p>
+                </div>
+                <div class="bar-chart" id="statusChart">
+                    <div class="bar-item">
+                        <div class="bar-label">New</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 0%;" data-status="new">0</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar-label">In Progress</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 0%;" data-status="in-progress">0</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar-label">Resolved</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 0%;" data-status="resolved">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Priority Distribution</h3>
+                    <p>Breakdown by priority level</p>
+                </div>
+                <div class="pie-chart" id="priorityChart">
+                    <div class="pie-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #e74c3c;"></div>
+                            <div class="legend-label">High Priority</div>
+                            <div class="legend-value" id="highCount">0</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f39c12;"></div>
+                            <div class="legend-label">Medium Priority</div>
+                            <div class="legend-value" id="mediumCount">0</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #27ae60;"></div>
+                            <div class="legend-label">Low Priority</div>
+                            <div class="legend-value" id="lowCount">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="activity-section">
+            <div class="activity-header">
+                <h3>Recent Activity</h3>
+            </div>
+            <div class="activity-list" id="activityList">
+                <div class="activity-item">
+                    <div class="activity-time">Loading...</div>
+                    <div class="activity-text">Fetching recent activities...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, collection, query, orderBy, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1APOlpzLWK3RsDyFNH7BF_WWb-isIhIo",
+            authDomain: "customer-enquiry-system-cb657.firebaseapp.com",
+            projectId: "customer-enquiry-system-cb657",
+            storageBucket: "customer-enquiry-system-cb657.firebasestorage.app",
+            messagingSenderId: "604424260846",
+            appId: "1:604424260846:web:27e5c826c842e41aacb7ff",
+            measurementId: "G-XB3CVL21RN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allEnquiries = [];
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+            } else {
+                document.getElementById('userEmail').textContent = user.email;
+                const initial = user.email.charAt(0).toUpperCase();
+                document.getElementById('userAvatar').textContent = initial;
+                document.getElementById('loadingScreen').style.display = 'none';
+                loadInsights();
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('Logout failed. Please try again.');
+            }
+        });
+
+        function loadInsights() {
+            const q = query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'));
+            
+            onSnapshot(q, (snapshot) => {
+                allEnquiries = [];
+                snapshot.forEach((doc) => {
+                    allEnquiries.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                updateMetrics();
+                updateCharts();
+                updateActivity();
+            }, (error) => {
+                console.error('Error loading insights:', error);
+            });
+        }
+
+        function updateMetrics() {
+            const total = allEnquiries.length;
+            const resolved = allEnquiries.filter(e => e.status === 'resolved').length;
+            const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+
+            const now = new Date();
+            const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+            const last24 = allEnquiries.filter(e => {
+                const createdAt = e.createdAt?.toDate();
+                return createdAt && createdAt >= yesterday;
+            }).length;
+
+            const resolvedEnquiries = allEnquiries.filter(e => e.resolvedAt);
+            let avgTime = 0;
+            if (resolvedEnquiries.length > 0) {
+                const totalTime = resolvedEnquiries.reduce((sum, e) => {
+                    const created = e.createdAt?.toDate();
+                    const resolvedAt = e.resolvedAt?.toDate();
+                    if (created && resolvedAt) {
+                        return sum + (resolvedAt - created);
+                    }
+                    return sum;
+                }, 0);
+                avgTime = Math.round(totalTime / resolvedEnquiries.length / (1000 * 60 * 60));
+            }
+
+            document.getElementById('totalEnquiries').textContent = total;
+            document.getElementById('resolutionRate').textContent = resolutionRate + '%';
+            document.getElementById('avgResponseTime').textContent = avgTime + 'h';
+            document.getElementById('last24Hours').textContent = last24;
+
+            const resolutionChangeEl = document.getElementById('resolutionChange');
+            if (resolutionRate >= 90) {
+                resolutionChangeEl.textContent = 'Target achieved';
+                resolutionChangeEl.className = 'metric-change positive';
+            } else {
+                resolutionChangeEl.textContent = `${90 - resolutionRate}% to target`;
+                resolutionChangeEl.className = 'metric-change negative';
+            }
+        }
+
+        function updateCharts() {
+            const total = allEnquiries.length;
+
+            const newCount = allEnquiries.filter(e => e.status === 'new').length;
+            const progressCount = allEnquiries.filter(e => e.status === 'in-progress').length;
+            const resolvedCount = allEnquiries.filter(e => e.status === 'resolved').length;
+
+            const newPercent = total > 0 ? (newCount / total) * 100 : 0;
+            const progressPercent = total > 0 ? (progressCount / total) * 100 : 0;
+            const resolvedPercent = total > 0 ? (resolvedCount / total) * 100 : 0;
+
+            setTimeout(() => {
+                document.querySelector('[data-status="new"]').style.width = newPercent + '%';
+                document.querySelector('[data-status="new"]').textContent = newCount;
+                
+                document.querySelector('[data-status="in-progress"]').style.width = progressPercent + '%';
+                document.querySelector('[data-status="in-progress"]').textContent = progressCount;
+                
+                document.querySelector('[data-status="resolved"]').style.width = resolvedPercent + '%';
+                document.querySelector('[data-status="resolved"]').textContent = resolvedCount;
+            }, 100);
+
+            const highCount = allEnquiries.filter(e => e.priority === 'high').length;
+            const mediumCount = allEnquiries.filter(e => e.priority === 'medium').length;
+            const lowCount = allEnquiries.filter(e => e.priority === 'low').length;
+
+            document.getElementById('highCount').textContent = highCount;
+            document.getElementById('mediumCount').textContent = mediumCount;
+            document.getElementById('lowCount').textContent = lowCount;
+        }
+
+        function updateActivity() {
+            const recent = allEnquiries.slice(0, 5);
+            
+            const activityHTML = recent.map(e => {
+                const time = e.createdAt?.toDate();
+                const timeStr = time ? time.toLocaleString() : 'Unknown time';
+                
+                let action = 'New enquiry received';
+                if (e.status === 'resolved') {
+                    action = 'Enquiry resolved';
+                } else if (e.status === 'in-progress') {
+                    action = 'Enquiry in progress';
+                }
+                
+                return `
+                    <div class="activity-item">
+                        <div class="activity-time">${timeStr}</div>
+                        <div class="activity-text">${action}: ${e.subject} (${e.name})</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('activityList').innerHTML = activityHTML || `
+                <div class="activity-item">
+                    <div class="activity-time">No activity yet</div>
+                    <div class="activity-text">Waiting for enquiries...</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

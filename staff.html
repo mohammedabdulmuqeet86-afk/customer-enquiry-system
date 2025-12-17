@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - GlobalTech Solutions</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0b1224;
+            --panel: rgba(255, 255, 255, 0.04);
+            --panel-strong: rgba(255, 255, 255, 0.08);
+            --text: #e5ebf5;
+            --muted: #99a4bd;
+            --accent: #21c8f6;
+            --accent-2: #7561f2;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at 15% 10%, rgba(33, 200, 246, 0.25), transparent 28%),
+                        radial-gradient(circle at 85% 0%, rgba(117, 97, 242, 0.28), transparent 26%),
+                        radial-gradient(circle at 50% 90%, rgba(33, 200, 246, 0.18), transparent 32%),
+                        var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(33, 200, 246, 0.2), rgba(117, 97, 242, 0.35));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .navbar {
+            background: rgba(11, 18, 36, 0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s ease-out;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left { display: flex; align-items: center; gap: 2rem; }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.3px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-title { font-size: 1.05rem; color: var(--text); font-weight: 600; letter-spacing: 0.2px; }
+
+        .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+        .user-info {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .user-avatar {
+            width: 35px; height: 35px;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(117, 97, 242, 0.25);
+        }
+
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-logout:hover { background: #c0392b; transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.15); }
+
+        .btn-nav {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 12px 32px rgba(117, 97, 242, 0.3);
+        }
+
+        .btn-nav:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(33, 200, 246, 0.35); }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem 5%; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.4rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp { from { opacity:0; transform: translateY(30px);} to {opacity:1; transform: translateY(0);} }
+
+        .stat-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(33, 200, 246, 0.15); border-color: rgba(255, 255, 255, 0.14); }
+
+        .stat-label { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.4rem; }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .filters {
+            background: var(--panel);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .filter-group { display: flex; gap: 0.5rem; }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            color: var(--text);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: white;
+            border-color: transparent;
+        }
+
+        .filter-btn:hover { border-color: var(--accent); }
+
+        .search-box { flex: 1; min-width: 250px; }
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+        .search-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(33, 200, 246, 0.15); }
+
+        .enquiries-section {
+            background: var(--panel);
+            border-radius: 15px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .section-header {
+            padding: 1.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 { color: var(--text); font-size: 1.2rem; }
+
+        .refresh-btn {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 24px rgba(33, 200, 246, 0.25), inset 0 0 0 2px rgba(11, 18, 36, 0.35);
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+        }
+
+        .refresh-btn:hover {
+            transform: rotate(180deg);
+            box-shadow: 0 12px 28px rgba(117, 97, 242, 0.3), inset 0 0 0 2px rgba(11, 18, 36, 0.25);
+        }
+
+        .enquiries-list { max-height: 600px; overflow-y: auto; }
+
+        .enquiry-card {
+            padding: 1.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn { from { opacity:0; transform: translateX(-20px);} to {opacity:1; transform: translateX(0);} }
+
+        .enquiry-card:hover { background: rgba(255, 255, 255, 0.04); }
+
+        .enquiry-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.9rem; gap: 1rem; }
+
+        .enquiry-subject { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
+
+        .enquiry-info { display: flex; gap: 0.8rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+
+        .badge {
+            padding: 0.35rem 0.8rem;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .badge-new { background: rgba(33, 200, 246, 0.12); color: var(--text); }
+        .badge-in-progress { background: rgba(243, 156, 18, 0.18); color: #f3c27a; }
+        .badge-resolved { background: rgba(46, 204, 113, 0.18); color: #9ae6c0; }
+
+        .badge-high { background: rgba(231, 76, 60, 0.18); color: #f3a099; }
+        .badge-medium { background: rgba(243, 156, 18, 0.18); color: #f3c27a; }
+        .badge-low { background: rgba(46, 204, 113, 0.18); color: #9ae6c0; }
+
+        .enquiry-message { color: var(--muted); line-height: 1.6; margin-bottom: 0.9rem; }
+
+        .enquiry-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+        .btn-action {
+            padding: 0.55rem 1rem;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary-action { background: linear-gradient(120deg, var(--accent), var(--accent-2)); color: white; }
+        .btn-primary-action:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(33, 200, 246, 0.25); }
+
+        .btn-success { background: #4caf50; color: white; }
+        .btn-success:hover { background: #388e3c; transform: translateY(-2px); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--panel);
+            border-radius: 18px;
+            padding: 2rem;
+            max-width: 520px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header { margin-bottom: 1.3rem; }
+        .modal-header h3 { color: var(--text); font-size: 1.35rem; }
+
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text); font-weight: 700; }
+        .form-group select,
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .form-group input:focus { outline: none; border-color: var(--accent); }
+
+        .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; }
+
+        .btn-cancel {
+            padding: 0.7rem 1.5rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .btn-cancel:hover { background: rgba(255, 255, 255, 0.08); }
+
+        .btn-save {
+            padding: 0.7rem 1.5rem;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 10px 26px rgba(117, 97, 242, 0.3);
+        }
+        .btn-save:hover { transform: translateY(-2px); }
+
+        .no-enquiries { padding: 3rem; text-align: center; color: var(--muted); }
+        .no-enquiries h3 { margin-bottom: 0.5rem; color: var(--text); }
+
+        @media (max-width: 768px) {
+            .navbar-content { flex-direction: column; gap: 1rem; }
+            .nav-left { flex-direction: column; gap: 0.5rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .filters { flex-direction: column; }
+            .enquiry-header { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="nav-left">
+                <div class="logo">GlobalTech Solutions</div>
+                <div class="page-title">Staff Dashboard</div>
+            </div>
+            <div class="nav-right">
+                <a href="insights.html" class="btn-nav">View Insights</a>
+                <a href="profile.html" class="btn-nav">Profile</a>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">S</div>
+                    <span id="userEmail">Loading...</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Enquiries</div>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">New</div>
+                <div class="stat-value" id="newCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" id="progressCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Resolved</div>
+                <div class="stat-value" id="resolvedCount">0</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="new">New</button>
+                <button class="filter-btn" data-filter="in-progress">In Progress</button>
+                <button class="filter-btn" data-filter="resolved">Resolved</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by name, email, or subject...">
+            </div>
+        </div>
+
+        <div class="enquiries-section">
+            <div class="section-header">
+                <h2>Enquiry Management</h2>
+                <button class="refresh-btn" id="refreshBtn">&#10227;</button>
+            </div>
+            <div class="enquiries-list" id="enquiriesList">
+                <div class="no-enquiries">
+                    <h3>Loading enquiries...</h3>
+                    <p>Please wait while we fetch the data</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="updateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Enquiry</h3>
+            </div>
+            <form id="updateForm">
+                <div class="form-group">
+                    <label for="statusSelect">Status</label>
+                    <select id="statusSelect" required>
+                        <option value="new">New</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assignedToInput">Assign To (Email)</label>
+                    <input type="email" id="assignedToInput" placeholder="staff@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="notesTextarea">Internal Notes</label>
+                    <textarea id="notesTextarea" rows="4" placeholder="Add internal notes..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, collection, query, orderBy, onSnapshot, updateDoc, doc, Timestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1APOlpzLWK3RsDyFNH7BF_WWb-isIhIo",
+            authDomain: "customer-enquiry-system-cb657.firebaseapp.com",
+            projectId: "customer-enquiry-system-cb657",
+            storageBucket: "customer-enquiry-system-cb657.firebasestorage.app",
+            messagingSenderId: "604424260846",
+            appId: "1:604424260846:web:27e5c826c842e41aacb7ff",
+            measurementId: "G-XB3CVL21RN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allEnquiries = [];
+        let currentFilter = 'all';
+        let currentEnquiry = null;
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+            } else {
+                document.getElementById('userEmail').textContent = user.email;
+                const initial = user.email.charAt(0).toUpperCase();
+                document.getElementById('userAvatar').textContent = initial;
+                document.getElementById('loadingScreen').style.display = 'none';
+                loadEnquiries();
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('Logout failed. Please try again.');
+            }
+        });
+
+        function loadEnquiries() {
+            const q = query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'));
+            
+            onSnapshot(q, (snapshot) => {
+                allEnquiries = [];
+                snapshot.forEach((doc) => {
+                    allEnquiries.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                updateStats();
+                displayEnquiries();
+            }, (error) => {
+                console.error('Error loading enquiries:', error);
+                document.getElementById('enquiriesList').innerHTML = `
+                    <div class="no-enquiries">
+                        <h3>Error loading enquiries</h3>
+                        <p>Please refresh the page</p>
+                    </div>
+                `;
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('totalCount').textContent = allEnquiries.length;
+            document.getElementById('newCount').textContent = allEnquiries.filter(e => e.status === 'new').length;
+            document.getElementById('progressCount').textContent = allEnquiries.filter(e => e.status === 'in-progress').length;
+            document.getElementById('resolvedCount').textContent = allEnquiries.filter(e => e.status === 'resolved').length;
+        }
+
+        function displayEnquiries() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            let filtered = allEnquiries;
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(e => e.status === currentFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(e => 
+                    e.name.toLowerCase().includes(searchTerm) ||
+                    e.email.toLowerCase().includes(searchTerm) ||
+                    e.subject.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            const listElement = document.getElementById('enquiriesList');
+
+            if (filtered.length === 0) {
+                listElement.innerHTML = `
+                    <div class="no-enquiries">
+                        <h3>No enquiries found</h3>
+                        <p>Try adjusting your filters or search term</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listElement.innerHTML = filtered.map(enquiry => {
+                const date = enquiry.createdAt?.toDate().toLocaleDateString();
+                const time = enquiry.createdAt?.toDate().toLocaleTimeString();
+                
+                return `
+                    <div class="enquiry-card">
+                        <div class="enquiry-header">
+                            <div class="enquiry-meta">
+                                <div class="enquiry-subject">${enquiry.subject}</div>
+                                <div class="enquiry-info">
+                                    <span>${enquiry.name}</span>
+                                    <span>${enquiry.email}</span>
+                                    <span>${enquiry.phone}</span>
+                                    <span>${date || ''} ${time || ''}</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <span class="badge badge-${enquiry.status}">${enquiry.status}</span>
+                                <span class="badge badge-${enquiry.priority}">${enquiry.priority}</span>
+                            </div>
+                        </div>
+                        <div class="enquiry-message">${enquiry.message}</div>
+                        ${enquiry.internalNotes ? `<div style="background: rgba(255,255,255,0.04); padding: 1rem; border-radius: 10px; margin-bottom: 0.9rem; border: 1px solid rgba(255,255,255,0.06);"><strong>Internal Notes:</strong> ${enquiry.internalNotes}</div>` : ''}
+                        ${enquiry.assignedTo ? `<div style="margin-bottom: 0.9rem; color: var(--muted);"><strong>Assigned to:</strong> ${enquiry.assignedTo}</div>` : ''}
+                        <div class="enquiry-actions">
+                            <button class="btn-action btn-primary-action" onclick="openUpdateModal('${enquiry.id}')">Update Status</button>
+                            ${enquiry.status !== 'resolved' ? `<button class="btn-action btn-success" onclick="markResolved('${enquiry.id}')">Mark Resolved</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                displayEnquiries();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', displayEnquiries);
+
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            document.getElementById('refreshBtn').style.transform = 'rotate(360deg)';
+            setTimeout(() => { document.getElementById('refreshBtn').style.transform = 'rotate(0deg)'; }, 500);
+        });
+
+        window.openUpdateModal = (id) => {
+            currentEnquiry = allEnquiries.find(e => e.id === id);
+            document.getElementById('statusSelect').value = currentEnquiry.status;
+            document.getElementById('assignedToInput').value = currentEnquiry.assignedTo || '';
+            document.getElementById('notesTextarea').value = currentEnquiry.internalNotes || '';
+            document.getElementById('updateModal').classList.add('active');
+        };
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            document.getElementById('updateModal').classList.remove('active');
+            currentEnquiry = null;
+        });
+
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const updateData = {
+                status: document.getElementById('statusSelect').value,
+                assignedTo: document.getElementById('assignedToInput').value.trim(),
+                internalNotes: document.getElementById('notesTextarea').value.trim(),
+                updatedAt: Timestamp.now()
+            };
+
+            if (updateData.status === 'resolved' && !currentEnquiry.resolvedAt) {
+                updateData.resolvedAt = Timestamp.now();
+            }
+
+            try {
+                await updateDoc(doc(db, 'enquiries', currentEnquiry.id), updateData);
+                document.getElementById('updateModal').classList.remove('active');
+                currentEnquiry = null;
+            } catch (error) {
+                console.error('Error updating enquiry:', error);
+                alert('Failed to update enquiry. Please try again.');
+            }
+        });
+
+        window.markResolved = async (id) => {
+            if (!confirm('Mark this enquiry as resolved?')) return;
+
+            try {
+                await updateDoc(doc(db, 'enquiries', id), {
+                    status: 'resolved',
+                    resolvedAt: Timestamp.now(),
+                    updatedAt: Timestamp.now()
+                });
+            } catch (error) {
+                console.error('Error resolving enquiry:', error);
+                alert('Failed to resolve enquiry. Please try again.');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Registration - GlobalTech Solutions</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0b1224;
+            --panel: rgba(255, 255, 255, 0.05);
+            --panel-strong: rgba(255, 255, 255, 0.08);
+            --text: #e5ebf5;
+            --muted: #99a4bd;
+            --accent: #21c8f6;
+            --accent-2: #7561f2;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at 15% 10%, rgba(33, 200, 246, 0.25), transparent 28%),
+                        radial-gradient(circle at 80% 0%, rgba(117, 97, 242, 0.28), transparent 26%),
+                        radial-gradient(circle at 50% 90%, rgba(33, 200, 246, 0.18), transparent 32%),
+                        var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--text);
+        }
+
+        .register-container {
+            max-width: 520px;
+            width: 100%;
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+        .back-link {
+            display: inline-block;
+            color: var(--text);
+            text-decoration: none;
+            margin-bottom: 1rem;
+            padding: 0.55rem 1.1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover { transform: translateX(-4px); border-color: rgba(255, 255, 255, 0.25); }
+
+        .register-card {
+            background: var(--panel);
+            border-radius: 18px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .register-header { text-align: center; margin-bottom: 2rem; }
+
+        .logo-circle {
+            width: 82px; height: 82px;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1rem;
+            color: white; font-size: 2rem; font-weight: 700;
+            animation: pulse 2s infinite;
+            box-shadow: 0 12px 30px rgba(117, 97, 242, 0.35);
+        }
+
+        @keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.05);} }
+
+        .register-header h1 { color: var(--text); font-size: 1.9rem; margin-bottom: 0.4rem; }
+        .register-header p { color: var(--muted); font-size: 0.98rem; }
+
+        .alert { padding: 1rem; border-radius: 10px; margin-bottom: 1.3rem; animation: slideDown 0.3s ease-out; font-weight: 600; }
+        @keyframes slideDown { from { opacity:0; transform: translateY(-10px);} to {opacity:1; transform: translateY(0);} }
+        .alert-error { background: rgba(231,76,60,0.16); color: #f39c9c; border: 1px solid rgba(231,76,60,0.4); }
+        .alert-success { background: rgba(46,204,113,0.16); color: #a5e8c3; border: 1px solid rgba(46,204,113,0.4); }
+
+        .form-group { margin-bottom: 1.3rem; }
+        .form-group label { display: block; margin-bottom: 0.55rem; color: var(--text); font-weight: 700; font-size: 0.96rem; }
+        .required { color: #e74c3c; }
+        .form-group input {
+            width: 100%; padding: 0.95rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.25s ease;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+        .form-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(33,200,246,0.2); }
+
+        .password-strength { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+        .strength-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 0.3rem; overflow: hidden; }
+        .strength-fill { height: 100%; width: 0%; transition: all 0.3s ease; border-radius: 2px; }
+        .strength-weak { background: #e74c3c; width: 33%; }
+        .strength-medium { background: #f39c12; width: 66%; }
+        .strength-strong { background: #27ae60; width: 100%; }
+
+        .btn-register {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 32px rgba(117, 97, 242, 0.35);
+            margin-bottom: 1rem;
+        }
+        .btn-register:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(33, 200, 246, 0.35); }
+        .btn-register:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .links { text-align: center; margin-top: 1.4rem; color: var(--muted); }
+        .links a { color: var(--accent); text-decoration: none; font-weight: 700; transition: all 0.25s ease; }
+        .links a:hover { color: var(--accent-2); text-decoration: underline; }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .info-box {
+            background: linear-gradient(120deg, rgba(33, 200, 246, 0.08), rgba(117, 97, 242, 0.1));
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.4rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @media (max-width: 768px) {
+            .register-card { padding: 2.4rem 1.6rem; }
+            .register-header h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <a href="login.html" class="back-link">Back to Login</a>
+        
+        <div class="register-card">
+            <div class="register-header">
+                <div class="logo-circle">GT</div>
+                <h1>Create Staff Account</h1>
+                <p>Register for staff dashboard access</p>
+            </div>
+
+            <div class="info-box">
+                Password must be at least 6 characters long and contain a mix of letters and numbers for security.
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="email" required placeholder="staff@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password <span class="required">*</span></label>
+                    <input type="password" id="password" required placeholder="Create a strong password" minlength="6">
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span id="strengthText"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                    <input type="password" id="confirmPassword" required placeholder="Re-enter your password">
+                </div>
+
+                <button type="submit" class="btn-register" id="registerBtn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="links">
+                Already have an account? <a href="login.html">Sign in here</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1APOlpzLWK3RsDyFNH7BF_WWb-isIhIo",
+            authDomain: "customer-enquiry-system-cb657.firebaseapp.com",
+            projectId: "customer-enquiry-system-cb657",
+            storageBucket: "customer-enquiry-system-cb657.firebasestorage.app",
+            messagingSenderId: "604424260846",
+            appId: "1:604424260846:web:27e5c826c842e41aacb7ff",
+            measurementId: "G-XB3CVL21RN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        const passwordInput = document.getElementById('password');
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            let strength = 0;
+
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+
+            strengthFill.className = 'strength-fill';
+            
+            if (strength <= 2) {
+                strengthFill.classList.add('strength-weak');
+                strengthText.textContent = 'Weak password';
+                strengthText.style.color = '#e74c3c';
+            } else if (strength <= 4) {
+                strengthFill.classList.add('strength-medium');
+                strengthText.textContent = 'Medium strength';
+                strengthText.style.color = '#f39c12';
+            } else {
+                strengthFill.classList.add('strength-strong');
+                strengthText.textContent = 'Strong password';
+                strengthText.style.color = '#27ae60';
+            }
+        });
+
+        const registerForm = document.getElementById('registerForm');
+        const registerBtn = document.getElementById('registerBtn');
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!name || !email || !password || !confirmPassword) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters long', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'error');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = '<span class="loading-spinner"></span> Creating account...';
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                
+                await updateProfile(userCredential.user, {
+                    displayName: name
+                });
+                
+                showAlert('Account created successfully! Redirecting...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'staff.html';
+                }, 2000);
+
+            } catch (error) {
+                console.error('Registration error:', error);
+                
+                let errorMessage = 'Registration failed. Please try again.';
+                
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'This email is already registered. Please sign in instead.';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Invalid email address format';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'Password is too weak. Use at least 6 characters';
+                } else if (error.code === 'auth/network-request-failed') {
+                    errorMessage = 'Network error. Please check your connection';
+                }
+                
+                showAlert(errorMessage, 'error');
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'Create Account';
+            }
+        });
+    </script>
+</body>
+</html>
